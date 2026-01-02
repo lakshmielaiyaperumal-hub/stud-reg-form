@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Registration</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  font-family: 'Times New Roman', Times, serif;
+}
+body{
+  background:url('https://images.unsplash.com/photo-1524995997946-a1c2e315a42f') center/cover no-repeat;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:0;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.55);
+  z-index:-1;
+}
+.container{
+  background:#fff;
+  width:950px;
+  padding:35px;
+  border-radius:18px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:25px;
+}
+h2{
+  grid-column:span 2;
+  text-align:center;
+}
+label{font-weight:600}
+input,select,textarea{
+  width:100%;
+  padding:10px;
+  border-radius:8px;
+  border:1px solid #cbd5e1;
+}
+textarea{resize:none}
+.full{grid-column:span 2}
+.btn-group{
+  grid-column:span 2;
+  text-align:center;
+}
+button{
+  padding:12px 25px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+}
+.btn-save{background:#2563eb;color:#fff}
+.btn-clear{background:#e5e7eb}
+.msg{
+  grid-column:span 2;
+  text-align:center;
+  font-weight:bold;
+}
+table{
+  grid-column:span 2;
+  width:100%;
+  border-collapse:collapse;
+}
+th,td{
+  border:1px solid #e5e7eb;
+  padding:10px;
+  text-align:center;
+}
+th{background:#f1f5f9}
+.edit{background:#22c55e;color:#fff}
+.delete{background:#ef4444;color:#fff}
+.action-btn{
+  padding:6px 12px;
+  border:none;
+  border-radius:6px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h2>Student Registration Form</h2>
+
+<div>
+<label>Full Name</label>
+<input type="text" id="name">
+</div>
+
+<div>
+<label>Date of Birth</label>
+<input type="date" id="dob">
+</div>
+
+<div>
+<label>Gender</label>
+<select id="gender">
+<option value="">Select</option>
+<option>Male</option>
+<option>Female</option>
+<option>Other</option>
+</select>
+</div>
+
+<div>
+<label>Mobile</label>
+<input type="text" id="mobile" maxlength="10" oninput="validateMobileInput()">
+
+</div>
+
+<div>
+<label>Email</label>
+<input type="text" id="email" oninput="this.value=this.value.toLowerCase()">
+</div>
+
+<div>
+<label>Skills</label>
+<input type="text" id="skills" placeholder="HTML, CSS, JS">
+</div>
+
+<div class="full">
+<label>Address</label>
+<textarea id="address" rows="3"></textarea>
+</div>
+
+<div class="btn-group">
+<button class="btn-save" onclick="saveData()">Save</button>
+<button class="btn-clear" onclick="clearForm()">Clear</button>
+</div>
+
+<div class="msg" id="msg"></div>
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>DOB</th>
+<th>Gender</th>
+<th>Mobile</th>
+<th>Email</th>
+<th>Skills</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="dataTable"></tbody>
+</table>
+</div>
+
+<script>
+let editIndex=null;
+
+function saveData(){
+  let name=nameInput.value.trim();
+  let dob=dobInput.value;
+  let gender=genderInput.value;
+  let mobile=mobileInput.value;
+  let email=emailInput.value.trim().toLowerCase();
+  let skills=skillsInput.value.trim();
+  let address=addressInput.value.trim();
+
+  // Name validation
+  if(!/^[A-Za-z ]+$/.test(name)){
+    showMsg("❌ Name must contain only letters");
+    return;
+  }
+
+ // Mobile validation (FINAL & CORRECT)
+if (!/^[0-9]{10}$/.test(mobile)) {
+  showMsg("❌ Mobile must contain ONLY 10 digits (0-9)");
+  return;
+}
+
+function validateMobileInput() {
+  // alphabets & symbols remove
+  mobileInput.value = mobileInput.value.replace(/[^0-9]/g, '');
+
+  // length > 10 block
+  if (mobileInput.value.length > 10) {
+    mobileInput.value = mobileInput.value.slice(0, 10);
+  }
+}
+
+  // Email validation (IMPORTANT FIX)
+  let emailRegex=/^[a-zA-Z][a-zA-Z0-9._]*@[a-zA-Z]+\.[a-zA-Z]{2,}$/;
+  if(!emailRegex.test(email)){
+    showMsg("❌ Enter valid email like muthu123@gmail.com");
+    return;
+  }
+
+  let data=JSON.parse(localStorage.getItem("students"))||[];
+  let student={name,dob,gender,mobile,email,skills,address};
+
+  if(editIndex===null) data.push(student);
+  else{data[editIndex]=student; editIndex=null;}
+
+  localStorage.setItem("students",JSON.stringify(data));
+  showMsg("✅ Registration Saved Successfully");
+  clearForm();
+  loadData();
+}
+
+function loadData(){
+  let data=JSON.parse(localStorage.getItem("students"))||[];
+  let rows="";
+  data.forEach((s,i)=>{
+    rows+=`
+    <tr>
+    <td>${s.name}</td>
+    <td>${s.dob}</td>
+    <td>${s.gender}</td>
+    <td>${s.mobile}</td>
+    <td>${s.email}</td>
+    <td>${s.skills}</td>
+    <td>
+    <button class="action-btn edit" onclick="editData(${i})">Edit</button>
+    <button class="action-btn delete" onclick="deleteData(${i})">Delete</button>
+    </td>
+    </tr>`;
+  });
+  dataTable.innerHTML=rows;
+}
+
+function editData(i){
+  let data=JSON.parse(localStorage.getItem("students"));
+  let s=data[i];
+  nameInput.value=s.name;
+  dobInput.value=s.dob;
+  genderInput.value=s.gender;
+  mobileInput.value=s.mobile;
+  emailInput.value=s.email;
+  skillsInput.value=s.skills;
+  addressInput.value=s.address;
+  editIndex=i;
+}
+
+function deleteData(i){
+  if(!confirm("Delete this record?"))return;
+  let data=JSON.parse(localStorage.getItem("students"));
+  data.splice(i,1);
+  localStorage.setItem("students",JSON.stringify(data));
+  loadData();
+}
+
+function clearForm(){
+  document.querySelectorAll("input,textarea,select").forEach(e=>e.value="");
+  editIndex=null;
+}
+
+function showMsg(msg){
+  let m=document.getElementById("msg");
+  m.textContent=msg;
+  setTimeout(()=>m.textContent="",3000);
+}
+
+// shortcuts
+const nameInput=document.getElementById("name");
+const dobInput=document.getElementById("dob");
+const genderInput=document.getElementById("gender");
+const mobileInput=document.getElementById("mobile");
+const emailInput=document.getElementById("email");
+const skillsInput=document.getElementById("skills");
+const addressInput=document.getElementById("address");
+const dataTable=document.getElementById("dataTable");
+
+loadData();
+</script>
+</body>
+</html>
